@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Аяганы тоглоом</title>
+<style>
+  body { font-family:'Times New Roman', Times, serif; margin: 20px; }
+  .cup {
+    display: inline-block; width: 100px; height: 100px;
+    border-radius: 0 0 20px 20px; margin: 5px;
+    border: 2px solid #333; cursor: pointer;
+  }
+  .slot { background: #eee; }
+  #songolt, #ungunuud, #palette { min-height: 75px; margin: 10px 0; }
+  #result { font-weight: bold; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Нууц дарааллыг ол!</h1>
+<h3>Доорх өнгөнөөс 3 аяга сонго:</h3>
+<div id="palette"></div>
+
+<h3>Таны сонголт:</h3>
+<div id="songolt"></div>
+
+<button onclick="shalgah()">Шалгах</button>
+<button onclick="arilgah()">Сонголт арилгах</button>
+<button onclick="shineTogloom()">Шинэ тоглоом</button>
+<div id="result"></div>
+
+<h3>Хариу:</h3>
+<div id="ungunuud"></div>
+
+<script>
+  let colors = ["red", "green", "blue", "pink", "yellow", "black", "gray"];
+  let TOO = 3;
+
+  let divPalette  = document.getElementById("palette");
+  let divSongolt  = document.getElementById("songolt");
+  let divUngunuud = document.getElementById("ungunuud");
+  let divResult   = document.getElementById("result");
+
+  let nuuts = [];        // компьютерийн нууц өнгөнүүд (давхцахгүй)
+  let songogdson = [];   // таны сонгосон өнгөнүүд
+
+  function shineTogloom() {
+    nuuts = [];
+    songogdson = [];
+    divUngunuud.innerHTML = "";
+    divResult.textContent = "";
+
+    // Давхцахгүй 3 өнгө сонгох
+    while (nuuts.length < TOO) {
+      let too = Math.floor(Math.random() * colors.length);
+      let color = colors[too];
+      if (!nuuts.includes(color)) {
+        nuuts.push(color);
+      }
+    }
+    console.log(nuuts);
+    zurahSongolt();
+  }
+
+  // Палитр: бүх өнгийг харуулна
+  function zurahPalette() {
+    divPalette.innerHTML = "";
+    colors.forEach(function (color) {
+      let ayga = document.createElement("div");
+      ayga.className = "cup";
+      ayga.style.backgroundColor = color;
+      ayga.onclick = function () { songoh(color); };
+      divPalette.appendChild(ayga);
+    });
+  }
+
+  // Өнгө сонгох (давхардуулж болохгүй)
+  function songoh(color) {
+    if (songogdson.includes(color)) return;
+    if (songogdson.length >= TOO) return;
+    songogdson.push(color);
+    zurahSongolt();
+  }
+
+  function zurahSongolt() {
+    divSongolt.innerHTML = "";
+    for (let i = 0; i < TOO; i++) {
+      let ayga = document.createElement("div");
+      ayga.className = "cup slot";
+      if (songogdson[i]) {
+        ayga.style.backgroundColor = songogdson[i];
+      }
+      // дарвал тэр аягыг буцаана
+      ayga.onclick = function () {
+        songogdson.splice(i, 1);
+        zurahSongolt();
+      };
+      divSongolt.appendChild(ayga);
+    }
+  }
+    // Нууц өнгө хэвээр, зөвхөн таны сонголтыг арилгана
+    function arilgah() {
+    songogdson = [];
+    divResult.textContent = "";
+    zurahSongolt();
+    }
+
+  function shalgah() {
+    if (songogdson.length < TOO) {
+      divResult.textContent = TOO + " аяга бүгдийг сонгоно уу!";
+      return;
+    }
+    let zuw = 0;
+    for (let i = 0; i < TOO; i++) {
+      if (songogdson[i] === nuuts[i]) zuw++;
+    }
+
+    if (zuw === TOO) {
+      divResult.textContent = "Баяр хүргэе! Бүгдийг нь зөв таалаа!";
+      // хариуг харуулах
+      divUngunuud.innerHTML = "";
+      nuuts.forEach(function (color) {
+        let ayga = document.createElement("div");
+        ayga.className = "cup";
+        ayga.style.backgroundColor = color;
+        divUngunuud.appendChild(ayga);
+      });
+    } else {
+      divResult.textContent = zuw + " аяга зөв байрлалд байна. Дахин оролд!";
+    }
+  }
+
+  zurahPalette();
+  shineTogloom();
+</script>
+</body>
+</html>
